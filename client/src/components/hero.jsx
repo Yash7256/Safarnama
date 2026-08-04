@@ -3,6 +3,7 @@ import gsap from "gsap"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { CtaButton } from "@/components/ui/cta-button"
 import Typewriter from "@/components/typewriter"
 
 const BentoGrid = lazy(() => import("@/components/bento-grid"))
@@ -93,7 +94,7 @@ function Hero({ onBentoHover }) {
           className="mt-6 min-h-16 font-heading text-h4 text-foreground"
         />
         <div className="mt-10 flex flex-wrap items-center justify-start gap-3">
-          <Button data-hero-cta>Explore Destinations</Button>
+          <CtaButton data-hero-cta>Explore Destinations</CtaButton>
           <Button data-hero-cta variant="outline">
             Plan a Trip
           </Button>
