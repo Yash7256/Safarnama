@@ -4,7 +4,7 @@ import { Search, Sparkles } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-const suggestions = [
+const defaultSuggestions = [
   "Goa",
   "Jaipur",
   "Kerala",
@@ -226,7 +226,7 @@ function Panorama({ className }) {
   )
 }
 
-function FinalCta() {
+function FinalCta({ id, heading, subtitle, suggestions = defaultSuggestions, embedded = false }) {
   const sectionRef = useRef(null)
   const inputRef = useRef(null)
   const timerRef = useRef(null)
@@ -332,8 +332,95 @@ function FinalCta() {
 
   const surprise = () => pick(suggestions[Math.floor(Math.random() * suggestions.length)])
 
+  const content = (
+    <div data-cta-heading>
+      <h2 className="font-heading text-h1 text-foreground md:text-display-md lg:text-display-lg">
+        {heading || "Where Will Your Next Story Begin?"}
+      </h2>
+      <p className="mx-auto mt-5 max-w-2xl text-body text-foreground/70 lg:text-body-lg">
+        {subtitle ||
+          "Whether you're searching for breathtaking landscapes, unforgettable food, rich history, or hidden gems, your next destination is waiting to be discovered."}
+      </p>
+    </div>
+  )
+
+  const search = (
+    <form
+      data-cta-search
+      className="mx-auto mt-10 max-w-2xl lg:mt-12"
+      onSubmit={(e) => e.preventDefault()}
+    >
+      <div
+        className={cn(
+          "flex items-center gap-2 rounded-full bg-white p-2 pl-5 shadow-[0_10px_40px_-12px_rgba(31,27,46,0.15)] ring-1 ring-black/5 backdrop-blur transition-all duration-500 hover:ring-[#D97B54]/35 hover:shadow-[0_14px_50px_-12px_rgba(217,123,84,0.28),0_10px_40px_-12px_rgba(31,27,46,0.18)] focus-within:ring-[#D97B54]/40",
+          pulsing && "ring-[3px] ring-[#D97B54]/45 shadow-[0_0_0_3px_rgba(217,123,84,0.25),0_10px_40px_-12px_rgba(31,27,46,0.15)]"
+        )}
+      >
+        <Search className="size-5 shrink-0 text-foreground/35" />
+        <input
+          ref={inputRef}
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search any city, state, monument, food, or festival..."
+          aria-label="Search destinations"
+          className="w-full min-w-0 flex-1 bg-transparent py-2.5 text-input text-foreground outline-none placeholder:text-foreground/35"
+        />
+        <button
+          type="submit"
+          aria-label="Search"
+          className="grid size-12 shrink-0 place-items-center rounded-full bg-[#111111] text-white transition-all duration-300 hover:scale-[1.03] hover:bg-[#1A1A1A] active:scale-95"
+        >
+          <Search className="size-5" />
+        </button>
+      </div>
+    </form>
+  )
+
+  const chips = (
+    <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 lg:mt-7">
+      {suggestions.map((s) => (
+        <button
+          key={s}
+          type="button"
+          data-cta-chip
+          onClick={() => pick(s)}
+          className="rounded-full border border-black/10 bg-white/80 px-4 py-2 text-small font-medium text-foreground/85 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D97B54]/50 hover:bg-white hover:text-foreground hover:shadow-[0_14px_30px_-12px_rgba(0,0,0,0.25)] active:translate-y-0"
+        >
+          {s}
+        </button>
+      ))}
+    </div>
+  )
+
+  const note = (
+    <div data-cta-note className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4 lg:mt-9">
+      <p className="text-caption text-foreground/60 sm:text-small">Not sure where to go? Let us inspire you.</p>
+      <button
+        type="button"
+        onClick={surprise}
+        className="relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-[#111111] px-6 py-3 text-button font-semibold text-white shadow-[0_12px_32px_-12px_rgba(0,0,0,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1A1A1A] hover:shadow-[0_18px_44px_-14px_rgba(0,0,0,0.55)] active:translate-y-0"
+      >
+        <Sparkles className="size-4 text-[#F2C079]" />
+        Surprise Me
+        <span aria-hidden="true" className="animate-shimmer pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+      </button>
+    </div>
+  )
+
+  if (embedded) {
+    return (
+      <div ref={sectionRef} className="relative mx-auto mt-24 max-w-4xl px-4 pb-28 text-center sm:px-6 lg:px-8 lg:pb-36">
+        {content}
+        {search}
+        {chips}
+        {note}
+      </div>
+    )
+  }
+
   return (
-    <section ref={sectionRef} className="relative overflow-hidden bg-surface py-28 sm:py-36 lg:py-44">
+    <section ref={sectionRef} id={id} className="relative scroll-mt-20 overflow-hidden bg-surface py-28 sm:py-36 lg:py-44">
       <div data-cta-parallax className="absolute inset-x-0 -inset-y-16 will-change-transform" aria-hidden="true">
         <div data-cta-panorama className="absolute inset-0 will-change-transform">
           <Panorama className="h-full w-full" />
@@ -345,73 +432,10 @@ function FinalCta() {
       />
 
       <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-        <div data-cta-heading>
-          <h2 className="font-heading text-h1 text-foreground md:text-display-md lg:text-display-lg">
-            Where Will Your Next Story Begin?
-          </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-body text-foreground/70 lg:text-body-lg">
-            Whether you&apos;re searching for breathtaking landscapes, unforgettable food, rich
-            history, or hidden gems, your next destination is waiting to be discovered.
-          </p>
-        </div>
-
-        <form
-          data-cta-search
-          className="mx-auto mt-10 max-w-2xl lg:mt-12"
-          onSubmit={(e) => e.preventDefault()}
-        >
-          <div
-            className={cn(
-              "flex items-center gap-2 rounded-full bg-white p-2 pl-5 shadow-[0_10px_40px_-12px_rgba(31,27,46,0.15)] ring-1 ring-black/5 backdrop-blur transition-all duration-500 hover:ring-[#D97B54]/35 hover:shadow-[0_14px_50px_-12px_rgba(217,123,84,0.28),0_10px_40px_-12px_rgba(31,27,46,0.18)] focus-within:ring-[#D97B54]/40",
-              pulsing && "ring-[3px] ring-[#D97B54]/45 shadow-[0_0_0_3px_rgba(217,123,84,0.25),0_10px_40px_-12px_rgba(31,27,46,0.15)]"
-            )}
-          >
-            <Search className="size-5 shrink-0 text-foreground/35" />
-            <input
-              ref={inputRef}
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search any city, state, monument, food, or festival..."
-              aria-label="Search destinations"
-              className="w-full min-w-0 flex-1 bg-transparent py-2.5 text-input text-foreground outline-none placeholder:text-foreground/35"
-            />
-            <button
-              type="submit"
-              aria-label="Search"
-              className="grid size-12 shrink-0 place-items-center rounded-full bg-[#111111] text-white transition-all duration-300 hover:scale-[1.03] hover:bg-[#1A1A1A] active:scale-95"
-            >
-              <Search className="size-5" />
-            </button>
-          </div>
-        </form>
-
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 lg:mt-7">
-          {suggestions.map((s) => (
-            <button
-              key={s}
-              type="button"
-              data-cta-chip
-              onClick={() => pick(s)}
-              className="rounded-full border border-black/10 bg-white/80 px-4 py-2 text-small font-medium text-foreground/85 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D97B54]/50 hover:bg-white hover:text-foreground hover:shadow-[0_14px_30px_-12px_rgba(0,0,0,0.25)] active:translate-y-0"
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-
-        <div data-cta-note className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4 lg:mt-9">
-          <p className="text-caption text-foreground/60 sm:text-small">Not sure where to go? Let us inspire you.</p>
-          <button
-            type="button"
-            onClick={surprise}
-            className="relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-[#111111] px-6 py-3 text-button font-semibold text-white shadow-[0_12px_32px_-12px_rgba(0,0,0,0.5)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1A1A1A] hover:shadow-[0_18px_44px_-14px_rgba(0,0,0,0.55)] active:translate-y-0"
-          >
-            <Sparkles className="size-4 text-[#F2C079]" />
-            Surprise Me
-            <span aria-hidden="true" className="animate-shimmer pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
-          </button>
-        </div>
+        {content}
+        {search}
+        {chips}
+        {note}
       </div>
     </section>
   )

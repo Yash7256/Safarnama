@@ -1,32 +1,45 @@
-import { useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 
 import Navbar from './components/navbar'
-import Hero from './components/hero'
-import WhatWeDo from './components/what-we-do'
-import OneSearch from './components/one-search'
-import Comparison from './components/comparison'
-import DestinationPage from './components/destination-page'
-import DiscoveryHub from './components/discovery-hub'
-import Regions from './components/regions'
-import FinalCta from './components/final-cta'
+
+const Home = lazy(() => import('./pages/home'))
+const ExploreIndia = lazy(() => import('./pages/explore-india'))
+const StatePage = lazy(() => import('./pages/state-page'))
+const CityPage = lazy(() => import('./pages/city-page'))
+const PlacePage = lazy(() => import('./pages/place-page'))
+
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
 
 function App() {
   const [bentoHovered, setBentoHovered] = useState(false)
 
   return (
-    <>
+    <BrowserRouter>
+      <ScrollToTop />
       <Navbar blurred={bentoHovered} />
-      <main>
-        <Hero onBentoHover={setBentoHovered} />
-        <WhatWeDo />
-        <OneSearch />
-        <Comparison />
-        <DestinationPage />
-        <DiscoveryHub />
-        <Regions />
-        <FinalCta />
-      </main>
-    </>
+      <Suspense
+        fallback={
+          <main className="flex min-h-[60vh] items-center justify-center">
+            <span className="font-heading text-h5 text-muted-foreground">Packing our bags…</span>
+          </main>
+        }
+      >
+        <Routes>
+          <Route path="/" element={<Home onBentoHover={setBentoHovered} />} />
+          <Route path="/explore" element={<ExploreIndia />} />
+          <Route path="/state/:name" element={<StatePage />} />
+          <Route path="/state/:name/:city" element={<CityPage />} />
+          <Route path="/state/:name/:city/:place" element={<PlacePage />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
   )
 }
 
